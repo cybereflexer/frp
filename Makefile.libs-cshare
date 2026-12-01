@@ -1,0 +1,71 @@
+export PATH := $(PATH):`go env GOPATH`/bin
+LDFLAGS := -s -w
+
+.PHONY: linux windows darwin linux-amd64 linux-arm64 windows-amd64 windows-386 windows-arm64 darwin-amd64 darwin-arm64
+
+linux: linux-amd64 linux-arm64 linux-386
+
+windows: windows-amd64 windows-386 windows-arm64
+
+darwin: darwin-amd64 darwin-arm64
+
+linux-amd64: 
+	CGO_ENABLED=1 \
+	GOOS=linux \
+	GOARCH=amd64 \
+	CC=gcc \
+	go build -trimpath -ldflags "$(LDFLAGS)" -buildmode=c-shared -o ./release/linux/amd64/libfrpc.so ./export/frpc
+
+linux-arm64:
+	CGO_ENABLED=1 \
+	GOOS=linux \
+	GOARCH=arm64 \
+	CC=aarch64-linux-gnu-gcc \
+	go build -trimpath -ldflags "$(LDFLAGS)" -buildmode=c-shared -o ./release/linux/arm64/libfrpc.so ./export/frpc
+
+linux-386:
+	CGO_ENABLED=1 \
+	GOOS=linux \
+	GOARCH=386 \
+	CC=i686-linux-gnu-gcc \
+	go build -trimpath -ldflags "$(LDFLAGS)" -buildmode=c-shared -o ./release/linux/386/libfrpc.so ./export/frpc
+
+windows-amd64:
+	CGO_ENABLED=1 \
+	GOOS=windows \
+	GOARCH=amd64 \
+	CC=x86_64-w64-mingw32-gcc \
+	go build -trimpath -ldflags "$(LDFLAGS)" -buildmode=c-shared -o ./release/windows/amd64/frpc.dll ./export/frpc
+
+windows-386:
+	CGO_ENABLED=1 \
+	GOOS=windows \
+	GOARCH=386 \
+	CC=i686-w64-mingw32-gcc \
+	go build -trimpath -ldflags "$(LDFLAGS)" -buildmode=c-shared -o ./release/windows/386/frpc.dll ./export/frpc
+
+windows-arm64:
+	CGO_ENABLED=1 \
+	GOOS=windows \
+	GOARCH=arm64 \
+	CC=aarch64-w64-mingw32-gcc \
+	go build -trimpath -ldflags "$(LDFLAGS)" -buildmode=c-shared -o ./release/windows/arm64/frpc.dll ./export/frpc
+
+darwin-amd64:
+	CGO_ENABLED=1 \
+	GOOS=darwin \
+	GOARCH=amd64 \
+	CC=clang \
+	go build -ldflags "$(LDFLAGS)" -buildmode=c-shared -o ./release/darwin/amd64/libfrpc.dylib ./export/frpc
+
+darwin-arm64:
+	CGO_ENABLED=1 \
+	GOOS=darwin \
+	GOARCH=arm64 \
+	CC=clang \
+	go build -ldflags "$(LDFLAGS)" -buildmode=c-shared -o ./release/darwin/arm64/libfrpc.dylib ./export/frpc
+
+clean:
+	rm -rf ./release/linux 
+	rm -rf ./release/windows 
+	rm -rf ./release/darwin

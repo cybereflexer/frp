@@ -1,0 +1,40 @@
+export PATH := $(PATH):`go env GOPATH`/bin
+LDFLAGS := -s -w
+ANDROID_NDK_ROOT ?= $(HOME)/Android/NDK/android-ndk-r30
+NDK_TOOLCHAIN := $(ANDROID_NDK_ROOT)/toolchains/llvm/prebuilt/$(shell uname -s | tr '[:upper:]' '[:lower:]')-x86_64
+ANDROID_API := 30
+
+.PHONY: android android-arm64 android-armv7a android-386 android-amd64
+
+android: android-arm64 android-armv7a android-386 android-amd64
+
+android-arm64:
+	CGO_ENABLED=1 \
+	GOOS=android \
+	GOARCH=arm64 \
+	CC=$(NDK_TOOLCHAIN)/bin/aarch64-linux-android$(ANDROID_API)-clang \
+	go build -trimpath -ldflags "$(LDFLAGS)" -buildmode=c-shared -o ./release/android/arm64/libfrpc.so ./export/frpc
+
+android-armv7a:
+	CGO_ENABLED=1 \
+	GOOS=android \
+	GOARCH=arm \
+	CC=$(NDK_TOOLCHAIN)/bin/armv7a-linux-androideabi$(ANDROID_API)-clang \
+	go build -trimpath -ldflags "$(LDFLAGS)" -buildmode=c-shared -o ./release/android/arm/libfrpc.so ./export/frpc
+
+android-386:
+	CGO_ENABLED=1 \
+	GOOS=android \
+	GOARCH=386 \
+	CC=$(NDK_TOOLCHAIN)/bin/i686-linux-android$(ANDROID_API)-clang \
+	go build -trimpath -ldflags "$(LDFLAGS)" -buildmode=c-shared -o ./release/android/386/libfrpc.so ./export/frpc
+
+android-amd64:
+	CGO_ENABLED=1 \
+	GOOS=android \
+	GOARCH=amd64 \
+	CC=$(NDK_TOOLCHAIN)/bin/x86_64-linux-android$(ANDROID_API)-clang \
+	go build -trimpath -ldflags "$(LDFLAGS)" -buildmode=c-shared -o ./release/android/amd64/libfrpc.so ./export/frpc
+
+clean: 
+	rm -rf ./release/android
